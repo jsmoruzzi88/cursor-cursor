@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cursor Follow</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    cursor: none; /* hide default cursor */
+  }
+
+  #cursor-stack {
+    position: fixed;
+    pointer-events: none;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+  }
+
+  .cursor-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 240px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .cursor-img.active {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor-stack">
+  <img src="https://i-p.rmcdn.net/62690174eb99ce0019af26a7/5537192/image-0fea891b-e3ad-4bf6-93f4-02b6a98ef2aa.webp?w=635&e=webp&cX=0&cY=0&cW=1500&cH=997" class="cursor-img active">
+  <img src="https://i-p.rmcdn.net/62690174eb99ce0019af26a7/5537192/image-56a9bd4f-35a4-403e-b320-7feef87d063d.webp?w=635&e=webp&cX=0&cY=1.3297872340424988&cW=1500&cH=997.340425531915" class="cursor-img">
+  <img src="https://i-p.rmcdn.net/62690174eb99ce0019af26a7/5537192/image-f82ba70b-2fd3-4319-8b42-c57ba115e07b.webp?w=635&e=webp&cX=0&cY=1.3297872340424988&cW=1500&cH=997.340425531915" class="cursor-img">
+</div>
+
+<script>
+const stack = document.getElementById("cursor-stack");
+const images = stack.querySelectorAll(".cursor-img");
+
+let lastX = 0;
+let lastY = 0;
+let index = 0;
+let locked = false;
+
+document.addEventListener("mousemove", (e) => {
+  stack.style.left = (e.clientX - images[index].width / 2) + "px";
+  stack.style.top = (e.clientY - images[index].height / 2) + "px";
+
+  const dx = Math.abs(e.clientX - lastX);
+  const dy = Math.abs(e.clientY - lastY);
+
+  if ((dx > 2 || dy > 2) && !locked) {
+    images.forEach(img => img.classList.remove("active"));
+    images[index].classList.add("active");
+
+    index = (index + 1) % images.length;
+
+    locked = true;
+    setTimeout(() => locked = false, 120);
+  }
+
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+</script>
+
+</body>
+</html>
